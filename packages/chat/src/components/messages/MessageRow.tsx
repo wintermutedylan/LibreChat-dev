@@ -163,7 +163,7 @@ export default function MessageRow({
             (hasParallelContent || isEditing) && 'w-full',
             !hasParallelContent &&
               isUserSide &&
-              cn('ms-auto items-end', !isEditing && 'w-fit max-w-[90%] sm:max-w-[85%]'),
+              cn('ms-auto items-end', !isEditing && 'w-fit max-w-[75%]'),
             !hasParallelContent && !isUserSide && !isEditing && 'flex-1',
           )}
         >
@@ -218,10 +218,10 @@ export default function MessageRow({
                   'flex min-h-[1.25rem] max-w-full grow flex-col gap-0',
                   isUserSide && !isEditing
                     ? cn(
-                        'rounded-theme-surface rounded-ee-theme-control px-theme-normal w-fit',
+                        'rounded-theme-surface rounded-ee-theme-control w-fit px-4',
                         isSystem || outlined
                           ? 'border-border-medium border py-1.5'
-                          : 'bg-surface-user-message py-2.5',
+                          : 'bg-surface-user-message py-2',
                       )
                     : 'w-full',
                 )}

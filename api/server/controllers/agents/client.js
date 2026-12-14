@@ -3568,7 +3568,12 @@ class AgentClient extends BaseClient {
       });
     }
     const metadata = this.buildResponseMetadata();
-    return metadata ? { completion, metadata } : { completion };
+    const timings = this.collectedTimings;
+    return {
+      completion,
+      ...(metadata ? { metadata } : {}),
+      ...(timings ? { timings } : {}),
+    };
   }
 
   /** A manual compaction runs the graph summarize-only: the summary is the response. */
@@ -4429,6 +4434,7 @@ class AgentClient extends BaseClient {
   }
 
   async chatCompletion({ payload, userMCPAuthMap, abortController = null }) {
+    this.collectedTimings = undefined;
     /** The inherited state is on the job before any abortable setup begins; a
      * publish already started while loading history is simply awaited. */
     await this.publishRunContextMeta?.();
@@ -5044,6 +5050,9 @@ class AgentClient extends BaseClient {
           interactiveAssistant: isInteractiveAssistantRequest(this.options.req),
           appConfig,
           tokenCounter,
+          onTimings: (timings) => {
+            this.collectedTimings = timings;
+          },
           /** Bills subagent child-run model calls — foreground usage joins
            *  the parent batch, while detached usage is recorded per call and
            *  persisted with its child result because it may outlive this turn.
@@ -5804,8 +5813,12 @@ class AgentClient extends BaseClient {
       const activityHandlers =
         activityPhase?.handlers(offsetHandlers) ??
         (activityLabel ? createAssistantPhaseStampingHandlers(offsetHandlers) : offsetHandlers);
+      this.collectedTimings = undefined;
       run = await createRun({
         sdkModelHost: this.options.req?.app?.locals?.sdkModelHost,
+        onTimings: (timings) => {
+          this.collectedTimings = timings;
+        },
         sdkFiles: this.options.sdkFiles,
         sdkResumeState: { content: seedContent, steps: runSteps },
         grantExecution: grantExecution(getMCPRequestContext(this.options.req)),

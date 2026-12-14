@@ -422,6 +422,24 @@ const Toolbar: NamedExoticComponent<MessageToolbarProps> = memo(function Toolbar
   const speechText = getSpeechText(message);
   const playground = Boolean(renderPlaygroundGap);
   const revealOnHover = !isLast && !playground;
+  const predictedPerSecond = message.timings?.predicted_per_second;
+  const promptPerSecond = message.timings?.prompt_per_second;
+  const showSpeed =
+    !isCreatedByUser &&
+    !isActiveStreamingMessage &&
+    typeof predictedPerSecond === 'number' &&
+    Number.isFinite(predictedPerSecond) &&
+    predictedPerSecond > 0;
+  const speedTitle =
+    showSpeed &&
+    typeof promptPerSecond === 'number' &&
+    Number.isFinite(promptPerSecond) &&
+    promptPerSecond > 0
+      ? localize('com_ui_tokens_per_second_tooltip', {
+          predicted: predictedPerSecond.toFixed(1),
+          prompt: promptPerSecond.toFixed(1),
+        })
+      : undefined;
 
   return (
     <div className="group visible flex justify-center gap-0.5 self-end focus-within:outline-hidden lg:justify-start">
@@ -533,6 +551,18 @@ const Toolbar: NamedExoticComponent<MessageToolbarProps> = memo(function Toolbar
             isLast={isLast}
           />
         ))}
+      {showSpeed && (
+        <span
+          data-testid="message-tokens-per-second"
+          title={speedTitle}
+          aria-label={localize('com_ui_tokens_per_second_aria', {
+            value: predictedPerSecond.toFixed(1),
+          })}
+          className="text-text-tertiary ms-1.5 inline-flex items-center self-center text-xs tabular-nums select-none"
+        >
+          {localize('com_ui_tokens_per_second', { value: predictedPerSecond.toFixed(1) })}
+        </span>
+      )}
       {confirmDelete &&
         canDelete &&
         !deleteReason &&

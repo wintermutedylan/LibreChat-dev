@@ -56,6 +56,8 @@ export function areMessageFieldsEqual(
     prevMsg.iconURL === nextMsg.iconURL &&
     prevMsg.feedback?.rating === nextMsg.feedback?.rating &&
     prevMsg.metadata?.usage === nextMsg.metadata?.usage &&
+    prevMsg.timings?.predicted_per_second === nextMsg.timings?.predicted_per_second &&
+    prevMsg.timings?.prompt_per_second === nextMsg.timings?.prompt_per_second &&
     areMessageFilesEqual(prevMsg.files, nextMsg.files) &&
     (prevMsg.attachments?.length ?? 0) === (nextMsg.attachments?.length ?? 0) &&
     (prevMsg.manualSkills?.length ?? 0) === (nextMsg.manualSkills?.length ?? 0) &&

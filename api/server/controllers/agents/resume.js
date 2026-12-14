@@ -581,6 +581,9 @@ async function finalizeResumedTurn({
   if (Object.keys(responseMetadata).length > 0) {
     responseMessage.metadata = responseMetadata;
   }
+  if (client?.collectedTimings) {
+    responseMessage.timings = client.collectedTimings;
+  }
   // Carry the resumed run's compact context meta (calibration and fading tiers), as
   // BaseClient.sendMessage persists it on the response. Without it, the NEXT turn can't
   // seed its pruner from this run. A neutral finish unsets what the paused segment

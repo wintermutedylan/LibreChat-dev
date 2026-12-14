@@ -164,6 +164,14 @@ const messageSchema: Schema<IMessage> = new Schema(
       type: String,
     },
     metadata: { type: mongoose.Schema.Types.Mixed },
+    timings: {
+      type: {
+        predicted_per_second: { type: Number },
+        prompt_per_second: { type: Number },
+      },
+      _id: false,
+      default: undefined,
+    },
     subagentContent: {
       type: {
         version: { type: Number, enum: [1], required: true },

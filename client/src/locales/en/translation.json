@@ -5248,5 +5248,8 @@
   "com_ui_automations_agent_schedules_other": "{{count}} schedules",
   "com_ui_automations_agent_events_one": "1 event trigger",
   "com_ui_automations_agent_events_other": "{{count}} event triggers",
-  "com_ui_automations_manage": "Manage"
+  "com_ui_automations_manage": "Manage",
+  "com_ui_tokens_per_second": "{{value}} t/s",
+  "com_ui_tokens_per_second_aria": "{{value}} tokens per second",
+  "com_ui_tokens_per_second_tooltip": "Generation: {{predicted}} t/s · Prompt: {{prompt}} t/s"
 }

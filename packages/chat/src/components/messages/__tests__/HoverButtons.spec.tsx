@@ -468,4 +468,36 @@ describe('HoverButtons', () => {
       expect(screen.queryByTestId('regenerate-generation-button')).toBeNull();
     });
   });
+
+  describe('tokens per second badge', () => {
+    it('renders predicted_per_second on assistant messages with a prompt speed tooltip', () => {
+      renderButtons({}, false, false, {
+        ...answer,
+        timings: { predicted_per_second: 47.86, prompt_per_second: 312.4 },
+      });
+
+      const badge = screen.getByTestId('message-tokens-per-second');
+      expect(badge).toHaveTextContent('47.9 t/s');
+      expect(badge).toHaveAttribute('title', 'Generation: 47.9 t/s · Prompt: 312.4 t/s');
+    });
+
+    it('hides the speed badge when timings are absent, while streaming, or on user messages', () => {
+      const { unmount } = renderButtons({}, false, false, answer);
+      expect(screen.queryByTestId('message-tokens-per-second')).toBeNull();
+      unmount();
+
+      const { unmount: unmountStreaming } = renderButtons({}, true, false, {
+        ...answer,
+        timings: { predicted_per_second: 47.86 },
+      });
+      expect(screen.queryByTestId('message-tokens-per-second')).toBeNull();
+      unmountStreaming();
+
+      renderButtons({}, false, false, {
+        ...question,
+        timings: { predicted_per_second: 47.86 },
+      });
+      expect(screen.queryByTestId('message-tokens-per-second')).toBeNull();
+    });
+  });
 });

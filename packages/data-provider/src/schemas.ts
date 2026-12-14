@@ -1137,6 +1137,13 @@ export const tMessageTriggerSchema = z.object({
 
 export type TMessageTrigger = z.infer<typeof tMessageTriggerSchema>;
 
+export const messageTimingsSchema = z.object({
+  predicted_per_second: z.number().optional(),
+  prompt_per_second: z.number().optional(),
+});
+
+export type TMessageTimings = z.infer<typeof messageTimingsSchema>;
+
 export const tMessageSchema = z.object({
   playgroundOrigin: z.boolean().optional(),
   messageId: z.string(),
@@ -1185,6 +1192,8 @@ export const tMessageSchema = z.object({
   feedback: feedbackSchema.optional(),
   /** metadata */
   metadata: z.record(z.string(), z.unknown()).optional(),
+  /** Optional inference speed timings reported by OpenAI-compatible servers such as llama-server. */
+  timings: messageTimingsSchema.optional(),
   /** Output tokens for assistant messages, calibrated prompt-side estimate for user messages */
   tokenCount: z.number().optional(),
   contextMeta: z

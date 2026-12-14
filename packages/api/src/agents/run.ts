@@ -8,6 +8,7 @@ import {
   Constants,
   GraphEvents,
   HookRegistry,
+  isOpenAILike,
   ProviderTextProtectionError,
   ToolResultProtectionError,
 } from '@librechat/agents';
@@ -54,6 +55,7 @@ import type {
   TAzureConfig,
   CodeApprovalMode,
   TAgentsEndpoint,
+  TMessageTimings,
   AgentModelParameters,
   AgentSubagentsConfig,
   AgentSubagentGraph,
@@ -184,6 +186,7 @@ import { getOpenAIEndpointParameters } from '~/endpoints/openai/parameters';
 import { SEND_MESSAGE, sessionSendApprovalAsks } from './sessions/contract';
 import { buildAgentInitialToolSessions } from '~/agents/codeFilesSession';
 import { getDirectDispatcher, getProxyDispatcher } from '~/utils/proxy';
+import { wrapOpenAIConfigurationWithTimings } from '~/utils/timings';
 import { getAzureCredentials, constructAzureURL } from '~/utils/azure';
 import { buildEffectiveToolApprovalPolicy } from '~/agents/hitl/allow';
 import { supportsQueuedCompaction } from '~/agents/queuedCompaction';
@@ -2717,6 +2720,7 @@ export async function createRun({
   streamUsage = true,
   interactiveAssistant = false,
   eagerToolExecution = true,
+  onTimings,
 }: {
   agents: RunAgent[];
   signal: AbortSignal;
@@ -2808,6 +2812,8 @@ export async function createRun({
    * (e.g. "Ollama") in the summarization config to SDK-recognized providers.
    */
   appConfig?: AppConfig;
+  /** Optional observer for llama-server inference speed timings on OpenAI-compatible streams. */
+  onTimings?: (timings: TMessageTimings) => void;
   /**
    * Receives per-model-call usage from subagent child runs so hosts can bill
    * them (child graphs execute outside the run's `streamEvents` loop, so
@@ -3241,6 +3247,18 @@ export async function createRun({
      */
     const cacheOptions = llmConfig as Partial<t.OAIClientOptions>;
     if (sessionSpend) applySessionSpend(cacheOptions, sessionSpend);
+    if (
+      onTimings &&
+      !isSubagent &&
+      !sessionSpend &&
+      isOpenAILike(provider as Providers) &&
+      Boolean(cacheOptions.configuration?.baseURL)
+    ) {
+      cacheOptions.configuration = wrapOpenAIConfigurationWithTimings(
+        cacheOptions.configuration,
+        onTimings,
+      );
+    }
     /**
      * `_id` as well as `id`.
      */

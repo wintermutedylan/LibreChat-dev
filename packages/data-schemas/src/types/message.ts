@@ -143,6 +143,10 @@ export interface IMessage extends Document {
   iconURL?: string;
   addedConvo?: boolean;
   metadata?: Record<string, unknown>;
+  timings?: {
+    predicted_per_second?: number;
+    prompt_per_second?: number;
+  };
   /** Server-private canonical message delta for durable subagent-thread continuation. */
   subagentTranscript?: {
     taskId: string;

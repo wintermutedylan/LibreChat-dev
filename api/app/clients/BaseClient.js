@@ -1049,7 +1049,7 @@ class BaseClient {
       this.privateTextStart,
     );
     userMessagePersistence?.start();
-    const { completion, metadata } = completionResult;
+    const { completion, metadata, timings } = completionResult;
     if (this.abortController) {
       this.abortController.requestCompleted = true;
     }
@@ -1077,6 +1077,7 @@ class BaseClient {
       endpoint: this.options.endpoint,
       ...(this.metadata ?? {}),
       metadata: Object.keys(metadata ?? {}).length > 0 ? metadata : undefined,
+      ...(timings ? { timings } : {}),
     };
     let editedSourceMessage;
     let editedSourceContentLength = 0;
