@@ -42,7 +42,7 @@ jest.mock('@librechat/client', () => ({
    language or namespace changes. Left as-is, every `useLocalize` consumer here
    would look unstable for a reason that does not exist outside the tests. */
 const mockTranslate = (key: string) => key;
-const mockToolAuth = { authenticated: false };
+let mockToolAuth = { authenticated: false };
 let mockCachedFiles: object[] = [];
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
@@ -318,5 +318,32 @@ describe('BadgeRowProvider', () => {
 
     const { getValue } = renderProvider();
     expect(getValue()).toEqual(expect.objectContaining({ conversationId: 'convo-badge-row' }));
+  });
+
+  it('defaults web_search to true on every new chat while allowing per-chat toggle off', () => {
+    localStorage.clear();
+    mockToolAuth = { authenticated: true };
+    try {
+      localStorage.setItem(`${LocalStorageKeys.LAST_WEB_SEARCH_TOGGLE_}new`, JSON.stringify(false));
+      const view = renderProvider('new');
+      expect(view.getValue()?.webSearch.isToolEnabled).toBe(true);
+
+      act(() => view.getValue()?.webSearch.setToggleState(false));
+      expect(view.getValue()?.webSearch.isToolEnabled).toBe(false);
+
+      act(() => view.navigate('existing-convo'));
+      act(() => view.getValue()?.webSearch.setToggleState(false));
+      expect(view.getValue()?.webSearch.isToolEnabled).toBe(false);
+
+      act(() => view.navigate('new'));
+      expect(view.getValue()?.webSearch.isToolEnabled).toBe(true);
+
+      act(() => view.navigate('existing-convo'));
+      expect(view.getValue()?.webSearch.isToolEnabled).toBe(false);
+      view.unmount();
+    } finally {
+      mockToolAuth = { authenticated: false };
+      localStorage.clear();
+    }
   });
 });

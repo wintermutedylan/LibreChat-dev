@@ -122,7 +122,9 @@ export default function BadgeRowProvider({
         }
       }
 
-      if (webSearchToggleValue !== null) {
+      if (isNewConvo) {
+        initialValues[Tools.web_search] = true;
+      } else if (webSearchToggleValue !== null) {
         try {
           initialValues[Tools.web_search] = JSON.parse(webSearchToggleValue);
         } catch (e) {
@@ -192,11 +194,15 @@ export default function BadgeRowProvider({
           return prev;
         }
         /** ephemeralAgent already has values (from prior state).
-         *  Only fill in undefined keys from localStorage. */
+         *  Only fill in undefined keys from localStorage, except web_search
+         *  which defaults to true on every new chat. */
         let changed = false;
         const result = { ...prev };
         for (const [toolKey, value] of Object.entries(initialValues)) {
-          if (result[toolKey] === undefined) {
+          if (
+            (result[toolKey] === undefined || (isNewConvo && toolKey === Tools.web_search)) &&
+            result[toolKey] !== value
+          ) {
             result[toolKey] = value;
             changed = true;
           }
@@ -208,7 +214,7 @@ export default function BadgeRowProvider({
         return changed ? result : prev;
       });
     }
-  }, [storageSuffix, specName, isSubmitting, setEphemeralAgent]);
+  }, [isNewConvo, storageSuffix, specName, isSubmitting, setEphemeralAgent]);
 
   /** CodeInterpreter hook — sandbox auth is handled server-side by the
    *  agents library, so the toggle no longer has an auth dialog gate. */

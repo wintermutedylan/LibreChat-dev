@@ -111,7 +111,7 @@ export function useApplyAgentTemplate() {
       const mergedAgent = {
         ...submitted,
         mcp: [...new Set(resolveSpecMcpServers(submitted?.mcp, modelSpec.mcpServers))],
-        web_search: submitted?.web_search ?? modelSpec.webSearch ?? false,
+        web_search: submitted?.web_search ?? modelSpec.webSearch ?? true,
         file_search: submitted?.file_search ?? modelSpec.fileSearch ?? false,
         execute_code: submitted?.execute_code ?? modelSpec.executeCode ?? false,
         memory: submitted?.memory ?? modelSpec.memory ?? false,
