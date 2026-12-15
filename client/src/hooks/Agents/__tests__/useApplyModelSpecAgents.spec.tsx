@@ -245,4 +245,33 @@ describe('useApplyAgentTemplate spec merge (#15277)', () => {
     expect(result.current.ephemeralAgent?.web_search).toBe(false);
     expect(result.current.ephemeralAgent?.skills).toBe(false);
   });
+
+  it('defaults mcp to web_search and built-in web_search to false when spec omits both, while preserving manual opt-out', () => {
+    const { result } = renderHook(() => useTemplateHarness(targetId), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.applyAgentTemplate({
+        targetId,
+        sourceId: NEW_CONVO,
+        ephemeralAgent: {},
+        specName: 'test-spec',
+        startupConfig: specWithTools({}),
+      });
+    });
+
+    expect(result.current.ephemeralAgent?.mcp).toEqual(['web_search']);
+    expect(result.current.ephemeralAgent?.web_search).toBe(false);
+
+    act(() => {
+      result.current.applyAgentTemplate({
+        targetId,
+        sourceId: NEW_CONVO,
+        ephemeralAgent: { mcp: [] },
+        specName: 'test-spec',
+        startupConfig: specWithTools({}),
+      });
+    });
+
+    expect(result.current.ephemeralAgent?.mcp).toEqual([]);
+  });
 });

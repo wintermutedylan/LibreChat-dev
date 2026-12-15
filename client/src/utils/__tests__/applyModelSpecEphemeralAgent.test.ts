@@ -94,10 +94,20 @@ describe('applyModelSpecEphemeralAgent', () => {
       expect(agent.mcp).toEqual([]);
     });
 
-    it('should handle spec with no MCP servers', () => {
-      const modelSpec = createModelSpec({ mcpServers: undefined });
+    it('should default to the web_search MCP server on new chats when spec omits mcpServers', () => {
+      const modelSpec = createModelSpec({ mcpServers: undefined, webSearch: undefined });
 
       applyModelSpecEphemeralAgent({ convoId: null, modelSpec, updateEphemeralAgent });
+
+      const agent = updateEphemeralAgent.mock.calls[0][1] as TEphemeralAgent;
+      expect(agent.mcp).toEqual(['web_search']);
+      expect(agent.web_search).toBe(false);
+    });
+
+    it('should not force the web_search MCP server on existing chats when spec omits mcpServers', () => {
+      const modelSpec = createModelSpec({ mcpServers: undefined });
+
+      applyModelSpecEphemeralAgent({ convoId: 'convo-existing', modelSpec, updateEphemeralAgent });
 
       const agent = updateEphemeralAgent.mock.calls[0][1] as TEphemeralAgent;
       expect(agent.mcp).toEqual([]);

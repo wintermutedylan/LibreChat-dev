@@ -9,6 +9,7 @@ import {
   useToolToggle,
 } from '~/hooks';
 import { getTimestampedValue } from '~/utils/timestamps';
+import { DEFAULT_MCP_SERVERS } from '~/utils/endpoints';
 import { useGetStartupConfig } from '~/data-provider';
 import { ephemeralAgentByConvoId } from '~/store';
 
@@ -122,9 +123,7 @@ export default function BadgeRowProvider({
         }
       }
 
-      if (isNewConvo) {
-        initialValues[Tools.web_search] = true;
-      } else if (webSearchToggleValue !== null) {
+      if (webSearchToggleValue !== null) {
         try {
           initialValues[Tools.web_search] = JSON.parse(webSearchToggleValue);
         } catch (e) {
@@ -181,6 +180,12 @@ export default function BadgeRowProvider({
         }
       }
 
+      if (isNewConvo) {
+        const base = mcpOverrides ?? [];
+        const missing = DEFAULT_MCP_SERVERS.filter((server) => !base.includes(server));
+        mcpOverrides = missing.length > 0 ? [...base, ...missing] : base;
+      }
+
       setEphemeralAgent((prev) => {
         if (prev == null) {
           /** ephemeralAgent is null — use localStorage defaults */
@@ -194,22 +199,27 @@ export default function BadgeRowProvider({
           return prev;
         }
         /** ephemeralAgent already has values (from prior state).
-         *  Only fill in undefined keys from localStorage, except web_search
-         *  which defaults to true on every new chat. */
+         *  Only fill in undefined keys from localStorage, except default MCP servers
+         *  which are enabled on every new chat. */
         let changed = false;
         const result = { ...prev };
         for (const [toolKey, value] of Object.entries(initialValues)) {
-          if (
-            (result[toolKey] === undefined || (isNewConvo && toolKey === Tools.web_search)) &&
-            result[toolKey] !== value
-          ) {
+          if (result[toolKey] === undefined) {
             result[toolKey] = value;
             changed = true;
           }
         }
-        if (mcpOverrides && result.mcp === undefined) {
-          result.mcp = mcpOverrides;
-          changed = true;
+        if (mcpOverrides) {
+          if (result.mcp === undefined) {
+            result.mcp = mcpOverrides;
+            changed = true;
+          } else if (isNewConvo) {
+            const missing = DEFAULT_MCP_SERVERS.filter((server) => !result.mcp?.includes(server));
+            if (missing.length > 0) {
+              result.mcp = [...result.mcp, ...missing];
+              changed = true;
+            }
+          }
         }
         return changed ? result : prev;
       });

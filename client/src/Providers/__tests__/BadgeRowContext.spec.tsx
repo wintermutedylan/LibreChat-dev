@@ -44,6 +44,7 @@ jest.mock('@librechat/client', () => ({
 const mockTranslate = (key: string) => key;
 let mockToolAuth = { authenticated: false };
 let mockCachedFiles: object[] = [];
+let mockMCPServers: Record<string, object> | undefined;
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: mockTranslate, i18n: { changeLanguage: jest.fn() } }),
@@ -56,7 +57,7 @@ jest.mock('~/data-provider', () => ({
   ...jest.requireActual('~/data-provider'),
   useGetEndpointsQuery: () => ({ data: undefined }),
   useGetStartupConfig: () => ({ data: undefined }),
-  useMCPServersQuery: () => ({ data: undefined, isLoading: false }),
+  useMCPServersQuery: () => ({ data: mockMCPServers, isLoading: false }),
   useVerifyAgentToolAuth: () => ({ data: mockToolAuth }),
   useGetFiles: () => ({ data: mockCachedFiles }),
 }));
@@ -320,29 +321,44 @@ describe('BadgeRowProvider', () => {
     expect(getValue()).toEqual(expect.objectContaining({ conversationId: 'convo-badge-row' }));
   });
 
-  it('defaults web_search to true on every new chat while allowing per-chat toggle off', () => {
+  it('defaults the web_search MCP server on for new chats without enabling built-in web_search, while allowing per-chat toggle off', () => {
     localStorage.clear();
     mockToolAuth = { authenticated: true };
+    mockMCPServers = {
+      web_search: { type: 'streamable-http', url: 'http://localhost:8080/mcp' },
+      github: { type: 'streamable-http', url: 'http://localhost:8081/mcp' },
+    };
     try {
-      localStorage.setItem(`${LocalStorageKeys.LAST_WEB_SEARCH_TOGGLE_}new`, JSON.stringify(false));
+      localStorage.setItem(`${LocalStorageKeys.LAST_MCP_}new`, JSON.stringify([]));
       const view = renderProvider('new');
-      expect(view.getValue()?.webSearch.isToolEnabled).toBe(true);
-
-      act(() => view.getValue()?.webSearch.setToggleState(false));
       expect(view.getValue()?.webSearch.isToolEnabled).toBe(false);
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual(['web_search']);
+
+      act(() => view.getValue()?.mcpServerManager.toggleServerSelection('web_search'));
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual([]);
 
       act(() => view.navigate('existing-convo'));
-      act(() => view.getValue()?.webSearch.setToggleState(false));
-      expect(view.getValue()?.webSearch.isToolEnabled).toBe(false);
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual([]);
 
       act(() => view.navigate('new'));
-      expect(view.getValue()?.webSearch.isToolEnabled).toBe(true);
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual(['web_search']);
+
+      act(() => view.getValue()?.mcpServerManager.toggleServerSelection('github'));
+      act(() => view.getValue()?.mcpServerManager.toggleServerSelection('web_search'));
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual(['github']);
 
       act(() => view.navigate('existing-convo'));
-      expect(view.getValue()?.webSearch.isToolEnabled).toBe(false);
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual([]);
+
+      act(() => view.navigate('new'));
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual(['github', 'web_search']);
+
+      act(() => view.navigate('existing-convo'));
+      expect(view.getValue()?.mcpServerManager.mcpValues).toEqual([]);
       view.unmount();
     } finally {
       mockToolAuth = { authenticated: false };
+      mockMCPServers = undefined;
       localStorage.clear();
     }
   });

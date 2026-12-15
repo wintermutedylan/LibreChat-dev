@@ -345,6 +345,8 @@ export function getModelSpec({
   return startupConfig.modelSpecs?.list?.find((spec) => spec.name === specName);
 }
 
+export const DEFAULT_MCP_SERVERS: readonly string[] = ['web_search'];
+
 export function applyModelSpecEphemeralAgent({
   convoId,
   modelSpec,
@@ -358,9 +360,10 @@ export function applyModelSpecEphemeralAgent({
     return;
   }
   const key = (convoId ?? Constants.NEW_CONVO) || Constants.NEW_CONVO;
+  const defaultMcp = key === Constants.NEW_CONVO ? [...DEFAULT_MCP_SERVERS] : [];
   const agent: t.TEphemeralAgent = {
-    mcp: modelSpec.mcpServers ?? [],
-    web_search: modelSpec.webSearch ?? true,
+    mcp: modelSpec.mcpServers ?? defaultMcp,
+    web_search: modelSpec.webSearch ?? false,
     file_search: modelSpec.fileSearch ?? false,
     execute_code: modelSpec.executeCode ?? false,
     memory: modelSpec.memory ?? false,

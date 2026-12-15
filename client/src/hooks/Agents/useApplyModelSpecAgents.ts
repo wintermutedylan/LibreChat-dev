@@ -7,8 +7,8 @@ import {
   resolveSpecSkillsEnabled,
 } from 'librechat-data-provider';
 import type { TStartupConfig, TSubmission } from 'librechat-data-provider';
+import { DEFAULT_MCP_SERVERS, getModelSpec, applyModelSpecEphemeralAgent } from '~/utils';
 import { useUpdateEphemeralAgent, useApplyNewAgentTemplate } from '~/store/agents';
-import { getModelSpec, applyModelSpecEphemeralAgent } from '~/utils';
 
 /**
  * Hook that applies a model spec from a preset to an ephemeral agent.
@@ -110,8 +110,12 @@ export function useApplyAgentTemplate() {
       const submitted = resolveSpecUserToggles(ephemeralAgent, modelSpec);
       const mergedAgent = {
         ...submitted,
-        mcp: [...new Set(resolveSpecMcpServers(submitted?.mcp, modelSpec.mcpServers))],
-        web_search: submitted?.web_search ?? modelSpec.webSearch ?? true,
+        mcp: [
+          ...new Set(
+            resolveSpecMcpServers(submitted?.mcp, modelSpec.mcpServers ?? [...DEFAULT_MCP_SERVERS]),
+          ),
+        ],
+        web_search: submitted?.web_search ?? modelSpec.webSearch ?? false,
         file_search: submitted?.file_search ?? modelSpec.fileSearch ?? false,
         execute_code: submitted?.execute_code ?? modelSpec.executeCode ?? false,
         memory: submitted?.memory ?? modelSpec.memory ?? false,
